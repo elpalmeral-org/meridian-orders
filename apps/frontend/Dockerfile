@@ -11,12 +11,14 @@ RUN npm ci --no-audit --no-fund
 COPY . .
 RUN npx ng build --configuration production
 
-FROM nginxinc/nginx-unprivileged:1.31-alpine
+FROM nginxinc/nginx-unprivileged:1.31-alpine AS runtime
 LABEL org.opencontainers.image.source="https://github.com/elpalmeral-org/meridian-orders" \
       org.opencontainers.image.description="Meridian Orders · frontend (Angular)"
 # La imagen base se publica cada cierto tiempo y sus paquetes de Alpine van por detrás de los
-# parches de seguridad: se aplican al construir. curl no se usa (el healthcheck lo hace
-# Kubernetes por HTTP), así que se elimina junto con sus librerías.
+# parches de seguridad: se aplican al construir. publish.yml nunca cachea esta etapa
+# (no-cache-filters: runtime): una capa cacheada congelaría los parches en la fecha de la primera
+# build. curl no se usa (el healthcheck lo hace Kubernetes por HTTP), así que se elimina junto
+# con sus librerías.
 USER 0
 RUN apk upgrade --no-cache \
  && apk del --no-cache curl

@@ -68,6 +68,9 @@ jobs:
           sbom: true # SBOM SPDX adjunto a la imagen
           cache-from: type=gha,scope=${{ matrix.app }}
           cache-to: type=gha,mode=max,scope=${{ matrix.app }}
+          # La etapa final (runtime) se reconstruye siempre: lleva el apk upgrade de parches de
+          # seguridad, y una capa cacheada los congelaría en la fecha de la primera build.
+          no-cache-filters: runtime
       - name: Vulnerabilidades (Grype)
         uses: anchore/scan-action@27805bf3b4e84b4a5c980df22ed233c00390a439 # v7.4.2
         with:
