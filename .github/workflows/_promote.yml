@@ -1,6 +1,6 @@
 # Promoción a un entorno (workflow reutilizable). La lanzan publish.yml (dev y staging) y
 # promote.yml (prod). NO despliega: abre un PR en platform-gitops con
-# scripts/promote-meridian.sh, que es de la plataforma; Argo CD despliega al fusionarlo.
+# scripts/promote-service.sh, que es de la plataforma; Argo CD despliega al fusionarlo.
 #
 #   dev      tag sha-<commit> (por defecto, el commit que lo lanza) · auto-merge tras gitops-ok
 #   staging  tag X.Y.Z de la release · PR que fusiona una persona
@@ -75,4 +75,4 @@ jobs:
           tag="${TAG:-sha-${GITHUB_SHA::7}}"
           tag="${tag#v}" # release-please etiqueta vX.Y.Z; las imágenes son X.Y.Z
           # shellcheck disable=SC2086 # AUTO_MERGE vacío = sin argumento
-          scripts/promote-meridian.sh "$ENVIRONMENT" "$tag" $AUTO_MERGE
+          scripts/promote-service.sh meridian-orders "$ENVIRONMENT" "$tag" $AUTO_MERGE
