@@ -19,7 +19,7 @@ COPY alembic.ini ./
 COPY migrations ./migrations
 RUN uv sync --frozen --no-dev
 
-FROM python:3.14-slim-trixie
+FROM python:3.14-slim-trixie AS runtime
 LABEL org.opencontainers.image.source="https://github.com/elpalmeral-org/meridian-orders" \
       org.opencontainers.image.description="Meridian Orders · backend (FastAPI)" \
       org.opencontainers.image.licenses="Apache-2.0"
