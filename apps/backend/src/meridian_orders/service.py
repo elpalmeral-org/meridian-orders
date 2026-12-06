@@ -70,3 +70,5 @@ def change_status(session: Session, order_id: uuid.UUID, target: OrderStatus) ->
     session.commit()
     session.refresh(order)
     return order
+
+# demo: cambio de código sin spec aprobada
