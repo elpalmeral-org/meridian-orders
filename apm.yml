@@ -15,4 +15,4 @@ targets:
 # https://github.com/elpalmeral-org/platform-harness/releases/tag/harness-v0.1.1
 dependencies:
   apm:
-    - elpalmeral-org/platform-harness#5df5c1e1830094d033f12224fef72d20717229ab # harness-v0.1.1
+    - elpalmeral-org/platform-harness#3590b4c5151c62cd8d06e94671d1eb56102b84d3 # harness-v0.2.0
