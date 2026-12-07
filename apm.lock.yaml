@@ -4,9 +4,9 @@ dependencies:
 - repo_url: elpalmeral-org/platform-harness
   name: platform-harness
   host: github.com
-  resolved_commit: 5df5c1e1830094d033f12224fef72d20717229ab
-  resolved_ref: 5df5c1e1830094d033f12224fef72d20717229ab
-  version: 0.1.1
+  resolved_commit: ac72810e8979441b047e6651dbed4d54c2d36d63
+  resolved_ref: ac72810e8979441b047e6651dbed4d54c2d36d63
+  version: 0.2.0
   package_type: apm_package
   deployed_files:
   - .agents/skills/corporate-grounding
@@ -94,7 +94,7 @@ dependencies:
     .opencode/agents/spec-validator.md: sha256:0dc4511a73339f3fe093f32f74de0952104e0056e334ebb6721d814fb2b858b8
     .opencode/agents/spec-writer.md: sha256:044610a300b624e1e6493cbee059fb8f74118676f8145c8d52d116d332d12e58
     .opencode/commands/feature.md: sha256:8b4de0839d4fd2dff7cc0f304e027f0a2a1ed555de7079c4ffafd657da8860bb
-  content_hash: sha256:57b0cfa91eeb96337add3c2a18b76099aac6bd6c59485dbde9210b2c5eaa79e8
+  content_hash: sha256:4b57d3a49a7f5698763853ba224130f2da07bfef4959a39c9c180d872a54cfcd
   declared_license: Apache-2.0
 deployments:
 - kind: project-relative
