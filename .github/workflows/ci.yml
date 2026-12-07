@@ -131,6 +131,8 @@ jobs:
     name: imagen · ${{ matrix.app }}
     needs: [changes, backend, frontend]
     # Se construye la imagen de lo que ha cambiado y ha pasado sus tests (sin publicar: eso es F2.4)
+    # y se analiza con Grype con la misma regla que publish.yml: así una CVE crítica corregible se
+    # ve en el PR y no después del merge, en main.
     if: |
       always() && !failure() && !cancelled() &&
       (needs.changes.outputs.backend == 'true' || needs.changes.outputs.frontend == 'true')
@@ -164,6 +166,18 @@ jobs:
           tags: meridian-orders-${{ matrix.app }}:ci
           cache-from: type=gha,scope=${{ matrix.app }}
           cache-to: type=gha,mode=max,scope=${{ matrix.app }}
+          # Igual que en publish.yml: la etapa runtime lleva el apk upgrade y no puede salir de la
+          # caché, o Grype analizaría parches congelados y diría algo distinto que la publicación.
+          no-cache-filters: runtime
+      - name: Vulnerabilidades (Grype)
+        if: steps.want.outputs.build == 'true'
+        uses: anchore/scan-action@27805bf3b4e84b4a5c980df22ed233c00390a439 # v7.4.2
+        with:
+          image: meridian-orders-${{ matrix.app }}:ci
+          fail-build: true
+          severity-cutoff: critical
+          only-fixed: true # solo bloquean las que ya tienen corrección publicada
+          output-format: table
       - name: Prueba de humo del contenedor
         if: steps.want.outputs.build == 'true'
         env:
