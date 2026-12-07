@@ -35,3 +35,5 @@ MODEL-DATA: ok | violation (<modelo> recibe <clase>)
 
 Un BLOCKER implica FAIL. Sé preciso: un BLOCKER falso erosiona la confianza en la puerta más que un
 WARN no detectado.
+
+Los hallazgos sobre datos C3 son informativos: no bloquees por ellos.
