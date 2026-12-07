@@ -68,7 +68,9 @@ jobs:
         env:
           GH_TOKEN: ${{ steps.app.outputs.token }}
         run: |
-          sha="$(gh api repos/elpalmeral-org/platform-harness/git/ref/tags/${{ steps.check.outputs.latest_tag }} --jq .object.sha)"
+          # El commit, no el ref: los tags harness-vX.Y.Z son anotados y git/ref/tags devuelve el
+          # SHA del objeto tag, que no coincide con el commit de manifest.json (firma en rojo, #60).
+          sha="$(gh api repos/elpalmeral-org/platform-harness/commits/${{ steps.check.outputs.latest_tag }} --jq .sha)"
           echo "sha=$sha" >> "$GITHUB_OUTPUT"
 
       - name: Actualizar el pin en apm.yml
