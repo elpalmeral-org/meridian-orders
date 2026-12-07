@@ -1,6 +1,11 @@
 # Puerta de la plataforma (F4.3, ADR 0023): evalúa policy/opa/pr_gates.rego de platform-harness
 # contra este PR. Construye el "input" que documenta la cabecera de ese fichero: checks (apm-audit,
-# harness-signature, openspec), harness.version (de apm.lock.yaml) y metadatos del PR.
+# harness-integrity, harness-signature, openspec), harness.version (de apm.lock.yaml) y metadatos
+# del PR.
+#
+# harness-integrity (ADR 0037): `apm install --frozen` restaura los ficheros desplegados del harness,
+# así que una edición a mano en el PR ya no la ve el `apm audit` posterior. Lo que la delata es que
+# la instalación cambie el árbol de trabajo.
 #
 # Al fusionar en main (F4.8), un job aparte publica el estado del harness en Port
 # (harness_status, ADR 0020): la misma comprobación de apm audit y firma, para el estado "en
@@ -37,6 +42,18 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
         run: apm install --frozen
+
+      - name: Integridad del harness (la instalación no cambia nada versionado)
+        id: integrity
+        run: |
+          changes="$(git status --porcelain --untracked-files=all)"
+          if [ -z "$changes" ]; then
+            echo "result=success" >> "$GITHUB_OUTPUT"
+          else
+            echo "::error::apm install --frozen ha cambiado estos ficheros: el PR edita a mano ficheros que instala el harness"
+            echo "$changes"
+            echo "result=failure" >> "$GITHUB_OUTPUT"
+          fi
 
       - name: apm audit --ci (drift del harness)
         id: audit
@@ -119,11 +136,13 @@ jobs:
             --slurpfile changed /tmp/changed_files.json \
             --slurpfile base /tmp/openspec_changes_in_base.json \
             --arg apm_audit "${{ steps.audit.outputs.result }}" \
+            --arg harness_integrity "${{ steps.integrity.outputs.result }}" \
             --arg harness_signature "${{ steps.signature.outputs.result }}" \
             --arg openspec "${{ steps.openspec.outputs.result }}" \
             --arg version "${{ steps.signature.outputs.version }}" \
             '{
-              checks: {"apm-audit": $apm_audit, "harness-signature": $harness_signature, openspec: $openspec},
+              checks: {"apm-audit": $apm_audit, "harness-integrity": $harness_integrity,
+                       "harness-signature": $harness_signature, openspec: $openspec},
               harness: {version: $version},
               pr: ($pr[0] + {changed_files: $changed[0], openspec_changes_in_base: $base[0]})
             }' > input.json
@@ -159,10 +178,10 @@ jobs:
           GH_TOKEN: ${{ github.token }}
         run: apm install --frozen
 
-      - name: apm audit --ci (drift del harness)
+      - name: apm audit --ci y árbol limpio tras la instalación (drift del harness)
         id: audit
         run: |
-          if apm audit --ci; then
+          if [ -z "$(git status --porcelain --untracked-files=all)" ] && apm audit --ci; then
             echo "result=true" >> "$GITHUB_OUTPUT"
           else
             echo "result=false" >> "$GITHUB_OUTPUT"
